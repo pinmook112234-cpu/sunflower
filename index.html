@@ -1,0 +1,2004 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>A Little Surprise for Kim</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: radial-gradient(
+        ellipse at center,
+        #26201e,
+        #080708 75%
+    );
+    color: #ffe0e8;
+    font-family: Georgia, serif;
+    overflow: hidden;
+}
+
+.page {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    gap: 25px;
+    padding: 20px;
+}
+
+.page.active {
+    display: flex;
+    animation: appear 0.8s ease;
+}
+
+h1 {
+    font-weight: normal;
+    font-size: clamp(26px, 6vw, 45px);
+}
+
+p {
+    color: #f4c9d6;
+    font-size: 17px;
+}
+
+button {
+    border: none;
+    background: linear-gradient(
+        135deg, #ffe3eb, #dfa0b6
+    );
+    color: #713c50;
+    border-radius: 30px;
+    padding: 13px 32px;
+    font: 17px Georgia, serif;
+    cursor: pointer;
+    box-shadow: 0 0 25px #f5a2bd33;
+    transition: 0.3s;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* ดาวและหัวใจพื้นหลัง */
+
+.star {
+    position: fixed;
+    bottom: -30px;
+    color: #ffe4c1;
+    pointer-events: none;
+    animation: starFloat linear infinite;
+}
+
+@keyframes starFloat {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.8;
+    }
+
+    80% {
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: translateY(-115vh);
+        opacity: 0;
+    }
+}
+
+/* ซองจดหมาย */
+
+.envelope {
+    width: 250px;
+    height: 165px;
+    background: #e9b9c9;
+    position: relative;
+    border-radius: 8px;
+    box-shadow: 0 10px 60px #f2a2c045;
+    animation: floating 3s ease-in-out infinite;
+    cursor: pointer;
+}
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #ffe0e9;
+    clip-path: polygon(
+        0 0, 100% 0, 50% 65%
+    );
+}
+
+.envelope::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #f4ceda;
+    clip-path: polygon(
+        0 100%, 50% 45%, 100% 100%
+    );
+}
+
+.seal {
+    position: absolute;
+    left: 50%;
+    top: 65px;
+    transform: translateX(-50%);
+    font-size: 45px;
+    color: #ba5e80;
+    z-index: 2;
+}
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+/* หัวใจ */
+
+#heart {
+    font-size: 135px;
+    color: #713b50;
+    cursor: pointer;
+    user-select: none;
+    transition: 0.3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#counter {
+    font-size: 26px;
+}
+
+#number {
+    font-size: 125px;
+    color: #ffb5cb;
+    text-shadow: 0 0 40px #ef91b3;
+}
+
+/* หัวใจกระจาย */
+
+.particle {
+    position: fixed;
+    pointer-events: none;
+    color: #ffb4cf;
+    animation: burst 0.9s ease-out forwards;
+    z-index: 20;
+}
+
+@keyframes burst {
+    from {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(
+            var(--x), var(--y)
+        );
+        opacity: 0;
+    }
+}
+
+/* หน้าดอกไม้ */
+
+#flowerPage {
+    padding: 12px 10px;
+    padding-bottom: max(
+        12px, env(safe-area-inset-bottom)
+    );
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#scene {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    touch-action: none;
+}
+
+#scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.card {
+    width: min(92%, 380px);
+    background: linear-gradient(
+        135deg, #fff9ea, #ffe0e9
+    );
+    color: #815267;
+    border: 2px solid #d7a3b3;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 0 30px #eaa0b62b;
+}
+
+.card small {
+    font-size: 13px;
+}
+
+#message {
+    color: #794657;
+    font-style: italic;
+    font-size: clamp(18px, 5vw, 25px);
+    min-height: 30px;
+    margin: 8px 0;
+}
+
+.hint {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<!-- หน้าแรก -->
+
+<section class="page active" id="firstPage">
+
+    <h1>To Kim ♡</h1>
+
+    <div class="envelope"
+         onclick="openLetter()">
+
+        <span class="seal">♥</span>
+
+    </div>
+
+    <p>A little surprise for you...</p>
+
+    <button onclick="openLetter()">
+        Open me ♡
+    </button>
+
+</section>
+
+<!-- หน้ากดหัวใจ -->
+
+<section class="page" id="heartPage">
+
+    <h1>I have something for you!</h1>
+
+    <div id="heart"
+         role="button"
+         tabindex="0"
+         aria-label="Tap heart"
+         onclick="tapHeart(event)"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tapHeart();}">
+        ♥
+    </div>
+
+    <div id="counter">0 / 3</div>
+
+    <p id="instruction">
+        Tap the heart 3 times
+    </p>
+
+</section>
+
+<!-- หน้านับถอยหลัง -->
+
+<section class="page" id="countPage">
+
+    <h1>Are you ready?</h1>
+
+    <div id="number">3</div>
+
+    <p>♡ ♡ ♡</p>
+
+</section>
+
+<!-- หน้าช่อดอกไม้ -->
+
+<section class="page" id="flowerPage">
+
+    <h1 style="font-size:25px">
+        A little sunshine for you
+    </h1>
+
+    <div id="scene"></div>
+
+    <div class="hint">
+        Drag to rotate your bouquet
+    </div>
+
+    <div class="card">
+
+        <small>To Kim ♡</small>
+
+        <p id="message"></p>
+
+        <span style="color:#d77c9c">♥</span>
+
+    </div>
+
+    <button onclick="replay()">
+        Replay ♡
+    </button>
+
+</section>
+
+<script>
+
+// =================================
+// ดาวพื้นหลัง
+// =================================
+
+for (let i = 0; i < 65; i++) {
+
+    const star = document.createElement("span");
+
+    star.className = "star";
+
+    star.textContent =
+        ["✦", "♡", "·", "✧"][i % 4];
+
+    star.style.left =
+        Math.random() * 100 + "vw";
+
+    star.style.fontSize =
+        (5 + Math.random() * 12) + "px";
+
+    star.style.animationDuration =
+        (7 + Math.random() * 10) + "s";
+
+    star.style.animationDelay =
+        -Math.random() * 15 + "s";
+
+    document.getElementById("stars")
+        .appendChild(star);
+}
+
+// =================================
+// เปลี่ยนหน้า
+// =================================
+
+function showPage(id) {
+
+    document.querySelectorAll(".page")
+        .forEach(p =>
+            p.classList.remove("active")
+        );
+
+    document.getElementById(id)
+        .classList.add("active");
+}
+
+let count = 0;
+let typingTimer;
+
+function openLetter() {
+
+    count = 0;
+
+    const heart =
+        document.getElementById("heart");
+
+    heart.style.color = "#713b50";
+    heart.style.transform = "scale(1)";
+
+    document.getElementById("counter")
+        .textContent = "0 / 3";
+
+    document.getElementById("instruction")
+        .textContent = "Tap the heart 3 times";
+
+    showPage("heartPage");
+}
+
+// =================================
+// เอฟเฟกต์หัวใจ
+// =================================
+
+function burst(event) {
+
+    const x = event?.clientX ||
+        window.innerWidth / 2;
+
+    const y = event?.clientY ||
+        window.innerHeight / 2;
+
+    for (let i = 0; i < 15; i++) {
+
+        const p = document.createElement("span");
+
+        p.className = "particle";
+        p.textContent = "♥";
+
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+
+        p.style.fontSize =
+            (10 + Math.random() * 18) + "px";
+
+        p.style.setProperty(
+            "--x",
+            (Math.random() - 0.5) * 240 + "px"
+        );
+
+        p.style.setProperty(
+            "--y",
+            (Math.random() - 0.5) * 240 + "px"
+        );
+
+        document.body.appendChild(p);
+
+        setTimeout(() => p.remove(), 950);
+    }
+}
+
+function tapHeart(event) {
+
+    if (count >= 3) return;
+
+    count++;
+
+    burst(event);
+
+    const heart =
+        document.getElementById("heart");
+
+    heart.style.color =
+        ["#b46687", "#dc8ba9", "#ffc0d5"][count - 1];
+
+    heart.style.transform =
+        `scale(${1 + count * 0.1})`;
+
+    document.getElementById("counter")
+        .textContent = count + " / 3";
+
+    if (count === 3) {
+
+        document.getElementById("instruction")
+            .textContent = "Surprise unlocked!";
+
+        setTimeout(countdown, 850);
+    }
+}
+
+// =================================
+// นับถอยหลัง
+// =================================
+
+function countdown() {
+
+    showPage("countPage");
+
+    let number = 3;
+
+    document.getElementById("number")
+        .textContent = number;
+
+    const timer = setInterval(() => {
+
+        number--;
+
+        if (number > 0) {
+
+            document.getElementById("number")
+                .textContent = number;
+
+        } else {
+
+            clearInterval(timer);
+
+            showPage("flowerPage");
+
+            if (window.startBouquet) {
+
+                window.startBouquet();
+
+            } else {
+
+                document.getElementById("scene")
+                    .textContent =
+                    "Unable to load 3D. Please check your internet connection.";
+            }
+
+            typeMessage();
+        }
+
+    }, 1000);
+}
+
+// =================================
+// ข้อความพิมพ์ทีละตัว
+// =================================
+
+function typeMessage() {
+
+    clearTimeout(typingTimer);
+
+    const message = "Have a good na Ouan";
+
+    const target =
+        document.getElementById("message");
+
+    target.textContent = "";
+
+    let index = 0;
+
+    function type() {
+
+        target.textContent =
+            message.slice(0, index);
+
+        index++;
+
+        if (index <= message.length) {
+
+            typingTimer =
+                setTimeout(type, 100);
+        }
+    }
+
+    typingTimer = setTimeout(type, 1000);
+}
+
+function replay() {
+
+    clearTimeout(typingTimer);
+
+    if (window.stopBouquet) {
+        window.stopBouquet();
+    }
+
+    showPage("firstPage");
+}
+
+</script>
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+// =================================
+// ระบบสามมิติ
+// =================================
+
+const container =
+    document.getElementById("scene");
+
+const scene = new THREE.Scene();
+
+const camera =
+    new THREE.PerspectiveCamera(
+        35, 1, 0.1, 100
+    );
+
+camera.position.set(0, 0.5, 17);
+camera.lookAt(0, 0.5, 0);
+
+const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true
+});
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.5)
+);
+
+renderer.setClearColor(0x000000, 0);
+
+renderer.outputColorSpace =
+    THREE.SRGBColorSpace;
+
+renderer.toneMapping =
+    THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.15;
+
+container.appendChild(renderer.domElement);
+
+// =================================
+// ระบบแสงสตูดิโอ
+// =================================
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xfff2dc, 0x6b5549, 1.65
+    )
+);
+
+const keyLight =
+    new THREE.DirectionalLight(
+        0xfff0d1, 3
+    );
+
+keyLight.position.set(-4, 7, 8);
+scene.add(keyLight);
+
+const fillLight =
+    new THREE.DirectionalLight(
+        0xdce6ff, 0.9
+    );
+
+fillLight.position.set(5, 0, 5);
+scene.add(fillLight);
+
+const rimLight =
+    new THREE.DirectionalLight(
+        0xffd3a1, 2.1
+    );
+
+rimLight.position.set(0, 4, -6);
+scene.add(rimLight);
+
+// =================================
+// กลุ่มช่อดอกไม้
+// =================================
+
+const bouquet = new THREE.Group();
+
+scene.add(bouquet);
+
+const flowerHeads = [];
+
+function rand(min, max) {
+
+    return min +
+        Math.random() * (max - min);
+}
+
+function mat(color, roughness = 0.8) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        side: THREE.DoubleSide
+    });
+}
+
+const stemMat = mat(0x45632b);
+const leafMat = mat(0x547936);
+const veinMat = mat(0x9cac61);
+const centerMat = mat(0x432711);
+const seedMat = mat(0xffffff);
+
+const whiteMat = mat(0xfff6df);
+
+const yellowMats = [
+
+    mat(0xeaa114),
+    mat(0xf2b92b),
+    mat(0xffcb36),
+    mat(0xffdc58),
+    mat(0xf8bd20)
+
+];
+
+const sphere =
+    new THREE.SphereGeometry(1, 20, 14);
+
+function ball(x, y, z, sx, sy, sz, material) {
+
+    const mesh = new THREE.Mesh(
+        sphere, material
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+
+    return mesh;
+}
+
+// =================================
+// กลีบดอกสามมิติ มีเส้นและสีไล่ระดับ
+// =================================
+
+function petalGeometry(
+    length, width, bend, twist,
+    isLeaf = false
+) {
+
+    const vertices = [];
+    const colors = [];
+    const indices = [];
+
+    const rows = 20;
+    const cols = 10;
+
+    const base = new THREE.Color(
+        isLeaf ? 0x304e20 : 0xa96a08
+    );
+
+    const middle = new THREE.Color(
+        isLeaf ? 0x577e36 : 0xffc526
+    );
+
+    const tip = new THREE.Color(
+        isLeaf ? 0x819748 : 0xffe57b
+    );
+
+    for (let i = 0; i <= rows; i++) {
+
+        const t = i / rows;
+
+        const profile = Math.pow(
+            Math.sin(Math.PI * t), 0.85
+        );
+
+        for (let j = 0; j <= cols; j++) {
+
+            const u = j / cols * 2 - 1;
+
+            const serration = isLeaf
+                ? 1 + 0.07 *
+                    Math.sin(t * Math.PI * 20)
+                : 1 + 0.025 *
+                    Math.sin(t * 24);
+
+            const w =
+                width * profile * serration + 0.002;
+
+            const x =
+
+                u * w +
+
+                twist *
+                Math.sin(t * Math.PI);
+
+            const y = t * length;
+
+            const z =
+
+                bend * t * t +
+
+                u * u * width * 0.40 +
+
+                0.014 *
+                Math.sin(u * 16) *
+                Math.sin(t * Math.PI);
+
+            vertices.push(x, y, z);
+
+            const c = t < 0.5
+
+                ? base.clone().lerp(
+                    middle, t * 2
+                )
+
+                : middle.clone().lerp(
+                    tip, (t - 0.5) * 2
+                );
+
+            c.multiplyScalar(
+                0.9 +
+                0.1 * Math.cos(u * 15)
+            );
+
+            colors.push(c.r, c.g, c.b);
+        }
+    }
+
+    for (let i = 0; i < rows; i++) {
+
+        for (let j = 0; j < cols; j++) {
+
+            const a = i * (cols + 1) + j;
+            const b = a + cols + 1;
+
+            indices.push(a, b, a + 1);
+            indices.push(b, b + 1, a + 1);
+        }
+    }
+
+    const geometry =
+        new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(
+            vertices, 3
+        )
+    );
+
+    geometry.setAttribute(
+        "color",
+        new THREE.Float32BufferAttribute(
+            colors, 3
+        )
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    return geometry;
+}
+
+const petalMaterial =
+    new THREE.MeshStandardMaterial({
+
+        vertexColors: true,
+        roughness: 0.68,
+        side: THREE.DoubleSide
+
+    });
+
+// สร้างกลีบหลายรูปแบบ
+
+const petals = [];
+
+for (let i = 0; i < 12; i++) {
+
+    petals.push(
+
+        petalGeometry(
+            rand(0.67, 0.86),
+            rand(0.085, 0.145),
+            rand(-0.13, 0.13),
+            rand(-0.06, 0.06)
+        )
+
+    );
+}
+
+// =================================
+// ก้านโค้ง
+// =================================
+
+function tube(points, radius, material) {
+
+    const curve =
+        new THREE.CatmullRomCurve3(
+            points.map(
+                p => new THREE.Vector3(...p)
+            )
+        );
+
+    const mesh = new THREE.Mesh(
+
+        new THREE.TubeGeometry(
+            curve, 24, radius, 7, false
+        ),
+
+        material
+
+    );
+
+    return mesh;
+}
+
+// =================================
+// ใบไม้ธรรมชาติ
+// =================================
+
+const leafGeometry = petalGeometry(
+    1.25, 0.34, 0.20, 0.06, true
+);
+
+function leaf(x, y, z, rotation, scale) {
+
+    const group = new THREE.Group();
+
+    group.position.set(x, y, z);
+
+    group.rotation.set(
+        rand(-0.4, 0.4),
+        rand(-0.6, 0.6),
+        rotation
+    );
+
+    group.scale.setScalar(scale);
+
+    const mesh = new THREE.Mesh(
+        leafGeometry, petalMaterial
+    );
+
+    group.add(mesh);
+
+    // เส้นกลางใบ
+
+    group.add(
+
+        tube([
+
+            [0, 0, 0.018],
+            [0.04, 0.42, 0.045],
+            [0.055, 0.85, 0.12],
+            [0, 1.25, 0.21]
+
+        ], 0.009, veinMat)
+
+    );
+
+    // เส้นแขนงใบ
+
+    for (let i = 1; i <= 4; i++) {
+
+        for (const side of [-1, 1]) {
+
+            const y = i * 0.21;
+
+            group.add(
+
+                tube([
+
+                    [0.05, y, 0.07],
+                    [side * 0.14,
+                     y + 0.12, 0.10],
+
+                    [side * 0.25,
+                     y + 0.25, 0.13]
+
+                ], 0.004, veinMat)
+
+            );
+        }
+    }
+
+    bouquet.add(group);
+}
+
+// =================================
+// สร้างดอกทานตะวัน
+// =================================
+
+const seedGeometry =
+    new THREE.SphereGeometry(
+        0.021, 6, 5
+    );
+
+function sunflower(
+    x, y, z, size, tilt
+) {
+
+    // ก้านดอก
+
+    const stem = tube([
+
+        [0, -3.15, 0],
+        [x * 0.25, -1.65, z * 0.2],
+        [x * 0.80, y - 0.7, z],
+        [x, y, z - 0.08]
+
+    ], rand(0.035, 0.055), stemMat);
+
+    bouquet.add(stem);
+
+    // ใบไม้
+
+    leaf(
+        x * 0.72,
+        y - 0.8,
+        z - 0.15,
+        x < 0 ? 1.1 : -1.1,
+        size * 0.85
+    );
+
+    leaf(
+        x * 0.4,
+        y - 1.5,
+        z,
+        x < 0 ? -0.9 : 0.9,
+        size * 0.65
+    );
+
+    const flower = new THREE.Group();
+
+    flower.position.set(x, y, z);
+
+    flower.rotation.set(
+        rand(-0.24, 0.14),
+        tilt,
+        rand(-0.3, 0.3)
+    );
+
+    flower.scale.setScalar(size);
+
+    // ฐานรองดอกด้านหลัง
+
+    flower.add(
+
+        ball(
+            0, 0, -0.09,
+            0.37, 0.37, 0.15,
+            leafMat
+        )
+
+    );
+
+    // กลีบเลี้ยงด้านหลัง
+
+    for (let i = 0; i < 12; i++) {
+
+        const pivot = new THREE.Group();
+
+        pivot.rotation.z =
+            i / 12 * Math.PI * 2;
+
+        const sepal = new THREE.Mesh(
+            leafGeometry, leafMat
+        );
+
+        sepal.position.y = 0.12;
+        sepal.position.z = -0.11;
+
+        sepal.scale.set(
+            0.28, 0.53, 0.3
+        );
+
+        pivot.add(sepal);
+        flower.add(pivot);
+    }
+
+    // กลีบดอก 3 ชั้น
+
+    for (let layer = 0; layer < 3; layer++) {
+
+        const total =
+            [23, 25, 24][layer];
+
+        for (let i = 0; i < total; i++) {
+
+            const angle =
+
+                i / total * Math.PI * 2 +
+
+                layer * 0.13 +
+
+                rand(-0.035, 0.035);
+
+            const pivot = new THREE.Group();
+
+            pivot.rotation.z = angle;
+
+            const petal = new THREE.Mesh(
+
+                petals[(i + layer * 3) % petals.length],
+
+                petalMaterial
+
+            );
+
+            petal.position.y =
+                0.26 - layer * 0.025;
+
+            petal.position.z =
+                layer * 0.055;
+
+            petal.rotation.x =
+                rand(-0.18, 0.18);
+
+            petal.scale.set(
+
+                rand(0.85, 1.15),
+
+                1 - layer * 0.18,
+
+                1
+
+            );
+
+            pivot.add(petal);
+            flower.add(pivot);
+        }
+    }
+
+    // ฐานเกสรขนาดใหญ่
+
+    flower.add(
+
+        ball(
+            0, 0, 0.11,
+            0.39, 0.39, 0.17,
+            centerMat
+        )
+
+    );
+
+    // เมล็ดทานตะวันเรียงแบบเกลียว
+
+    const totalSeeds = 480;
+
+    const seeds = new THREE.InstancedMesh(
+
+        seedGeometry,
+        seedMat,
+        totalSeeds
+
+    );
+
+    const dummy = new THREE.Object3D();
+
+    const seedColors = [
+
+        0x39200f,
+        0x62371c,
+        0x94602b,
+        0xb58442,
+        0x785025
+
+    ];
+
+    for (let i = 0; i < totalSeeds; i++) {
+
+        const angle = i * 2.39996323;
+
+        const r =
+            Math.sqrt(i / totalSeeds) * 0.365;
+
+        const height =
+
+            0.11 + 0.17 *
+
+            Math.sqrt(
+                Math.max(
+                    0,
+                    1 - (r / 0.39) ** 2
+                )
+            );
+
+        dummy.position.set(
+
+            Math.cos(angle) * r,
+
+            Math.sin(angle) * r,
+
+            height
+
+        );
+
+        dummy.rotation.z = angle;
+
+        dummy.scale.set(
+            0.7, rand(0.9, 1.35), 0.8
+        );
+
+        dummy.updateMatrix();
+
+        seeds.setMatrixAt(i, dummy.matrix);
+
+        seeds.setColorAt(
+
+            i,
+
+            new THREE.Color(
+
+                seedColors[
+                    Math.floor(
+                        rand(0, seedColors.length)
+                    )
+                ]
+
+            )
+
+        );
+    }
+
+    seeds.instanceMatrix.needsUpdate = true;
+
+    flower.add(seeds);
+
+    bouquet.add(flower);
+
+    flowerHeads.push({
+        mesh: flower,
+        size: size
+    });
+}
+
+// =================================
+// จัดช่อดอกทานตะวัน 13 ดอก
+// =================================
+
+const positions = [
+
+    [-1.50,  2.15, -0.75, 0.76, -0.30],
+    [ 0.00,  2.65, -0.70, 0.84,  0.00],
+    [ 1.50,  2.15, -0.60, 0.80,  0.30],
+
+    [-2.15,  0.95, -0.25, 0.76, -0.50],
+    [-0.80,  1.65,  0.35, 0.91, -0.15],
+    [ 0.75,  1.65,  0.40, 0.88,  0.15],
+    [ 2.15,  0.95, -0.20, 0.75,  0.50],
+
+    [-1.55,  0.25,  0.75, 0.80, -0.25],
+    [ 0.00,  0.55,  1.10, 1.03,  0.00],
+    [ 1.55,  0.25,  0.80, 0.82,  0.25],
+
+    [-0.85, -0.70,  0.95, 0.75, -0.15],
+    [ 0.85, -0.70,  0.95, 0.76,  0.15],
+
+    [ 0.05, -1.10,  1.05, 0.63,  0.03]
+
+];
+
+positions.forEach(p => sunflower(...p));
+
+// =================================
+// ดอกไม้ขาวแซมช่อ
+// =================================
+
+const whiteCenter = mat(0xe8c56b);
+
+function tinyFlower(x, y, z, size) {
+
+    const group = new THREE.Group();
+
+    group.position.set(x, y, z);
+
+    group.rotation.set(
+        rand(-0.4, 0.4),
+        rand(-0.6, 0.6),
+        rand(0, 6.28)
+    );
+
+    for (let i = 0; i < 6; i++) {
+
+        const angle =
+            i / 6 * Math.PI * 2;
+
+        const petal = ball(
+
+            Math.cos(angle) * 0.085,
+
+            Math.sin(angle) * 0.085,
+
+            0,
+
+            0.075, 0.035, 0.025,
+
+            whiteMat
+
+        );
+
+        petal.rotation.z = angle;
+
+        group.add(petal);
+    }
+
+    group.add(
+
+        ball(
+            0, 0, 0.035,
+            0.05, 0.05, 0.03,
+            whiteCenter
+        )
+
+    );
+
+    group.scale.setScalar(size);
+
+    bouquet.add(group);
+
+    return group;
+}
+
+const sprigs = [
+
+    [-2.4, 2.0, -0.1],
+    [ 2.4, 2.0, -0.1],
+    [-1.0, 3.0, -0.7],
+    [ 1.1, 3.0, -0.7],
+    [-2.3, 0.0,  0.5],
+    [ 2.3, 0.0,  0.5],
+    [-1.7,-0.9,  0.7],
+    [ 1.7,-0.9,  0.7]
+
+];
+
+sprigs.forEach(([x, y, z]) => {
+
+    bouquet.add(
+
+        tube([
+
+            [0, -2.8, 0],
+            [x * 0.5, y - 1.3, z],
+            [x, y, z]
+
+        ], 0.018, stemMat)
+
+    );
+
+    for (let i = 0; i < 8; i++) {
+
+        const fx = x + rand(-0.25, 0.25);
+        const fy = y + rand(-0.3, 0.3);
+        const fz = z + rand(-0.15, 0.15);
+
+        bouquet.add(
+
+            tube([
+
+                [x, y - 0.5, z],
+
+                [
+                    (x + fx) / 2,
+                    fy - 0.13,
+                    fz
+                ],
+
+                [fx, fy, fz]
+
+            ], 0.008, stemMat)
+
+        );
+
+        tinyFlower(
+            fx, fy, fz,
+            rand(0.6, 1.05)
+        );
+    }
+});
+
+// =================================
+// เพิ่มใบไม้บริเวณขอบช่อ
+// =================================
+
+leaf(-1.4, 1.2, -0.7, 1.4, 1.1);
+leaf( 1.4, 1.2, -0.7,-1.4, 1.1);
+leaf(-1.6,-0.6,  0.1, 1.8, 1.0);
+leaf( 1.6,-0.6,  0.1,-1.8, 1.0);
+leaf(-0.8, 2.2, -0.9, 0.7, 1.0);
+leaf( 0.8, 2.2, -0.9,-0.7, 1.0);
+
+// =================================
+// กระดาษคราฟต์พร้อมลายกระดาษ
+// =================================
+
+function paperTexture() {
+
+    const c = document.createElement("canvas");
+
+    c.width = 256;
+    c.height = 256;
+
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#e1c3a0";
+
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let i = 0; i < 12000; i++) {
+
+        ctx.fillStyle =
+
+            Math.random() > 0.5
+
+            ? "rgba(85,50,25,0.05)"
+
+            : "rgba(255,255,255,0.08)";
+
+        ctx.fillRect(
+
+            rand(0, 256),
+            rand(0, 256),
+            rand(1, 3),
+            rand(1, 3)
+
+        );
+    }
+
+    const texture = new THREE.CanvasTexture(c);
+
+    texture.colorSpace =
+        THREE.SRGBColorSpace;
+
+    return texture;
+}
+
+const kraftTexture = paperTexture();
+
+function wrapping(
+
+    angleStart,
+    angleEnd,
+    radius,
+    height,
+    color,
+    phase
+
+) {
+
+    const vertices = [];
+    const uvs = [];
+    const indices = [];
+
+    const rows = 16;
+    const cols = 48;
+
+    for (let i = 0; i <= rows; i++) {
+
+        const t = i / rows;
+
+        for (let j = 0; j <= cols; j++) {
+
+            const u = j / cols;
+
+            const a =
+
+                angleStart +
+                (angleEnd - angleStart) * u;
+
+            let r =
+
+                0.20 +
+
+                Math.pow(t, 0.95) * radius;
+
+            r +=
+
+                Math.sin(a * 9 + phase) *
+
+                0.10 * t;
+
+            const x = Math.sin(a) * r;
+
+            const z = Math.cos(a) * r;
+
+            let y = -3.45 + t * height;
+
+            y +=
+
+                Math.sin(a * 4 + phase) *
+
+                0.30 * Math.pow(t, 4);
+
+            vertices.push(x, y, z);
+            uvs.push(u, t);
+        }
+    }
+
+    for (let i = 0; i < rows; i++) {
+
+        for (let j = 0; j < cols; j++) {
+
+            const a = i * (cols + 1) + j;
+
+            const b = a + cols + 1;
+
+            indices.push(a, b, a + 1);
+            indices.push(b, b + 1, a + 1);
+        }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+            vertices, 3
+        )
+    );
+
+    geometry.setAttribute(
+
+        "uv",
+
+        new THREE.Float32BufferAttribute(
+            uvs, 2
+        )
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    const paper = new THREE.Mesh(
+
+        geometry,
+
+        new THREE.MeshStandardMaterial({
+
+            color,
+
+            map: kraftTexture,
+
+            roughness: 1,
+
+            side: THREE.DoubleSide
+
+        })
+
+    );
+
+    bouquet.add(paper);
+}
+
+// กระดาษด้านหลังสูง
+
+wrapping(
+    0.85, Math.PI * 2 - 0.85,
+    2.65, 4.65, 0xc29b75, 0
+);
+
+// กระดาษด้านข้าง
+
+wrapping(
+    0.5, 2.5,
+    2.25, 3.5, 0xe7d4b9, 1.4
+);
+
+wrapping(
+    -2.5, -0.5,
+    2.25, 3.5, 0xe7d4b9, 2.5
+);
+
+// กระดาษด้านหน้า
+
+wrapping(
+    -1.2, 1.2,
+    1.38, 2.0, 0xe1c3a2, 0.8
+);
+
+// =================================
+// ริบบิ้นผ้าซาติน
+// =================================
+
+const ribbonMat =
+
+    new THREE.MeshPhysicalMaterial({
+
+        color: 0xd995ad,
+
+        roughness: 0.32,
+
+        clearcoat: 0.35,
+
+        side: THREE.DoubleSide
+
+    });
+
+function ribbon(points, width) {
+
+    const curve =
+
+        new THREE.CatmullRomCurve3(
+
+            points.map(
+                p => new THREE.Vector3(...p)
+            )
+
+        );
+
+    const vertices = [];
+    const indices = [];
+
+    const segments = 48;
+
+    for (let i = 0; i <= segments; i++) {
+
+        const t = i / segments;
+
+        const p = curve.getPoint(t);
+
+        const tangent = curve.getTangent(t);
+
+        const normal = new THREE.Vector3(
+
+            -tangent.y,
+            tangent.x,
+            0.15
+
+        ).normalize();
+
+        const w =
+
+            width *
+
+            (0.65 + 0.35 *
+            Math.sin(t * Math.PI));
+
+        for (const side of [-1, 1]) {
+
+            const v = p.clone().addScaledVector(
+
+                normal,
+
+                side * w / 2
+
+            );
+
+            vertices.push(v.x, v.y, v.z);
+        }
+    }
+
+    for (let i = 0; i < segments; i++) {
+
+        const a = i * 2;
+
+        indices.push(
+            a, a + 2, a + 1,
+            a + 2, a + 3, a + 1
+        );
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+
+        "position",
+
+        new THREE.Float32BufferAttribute(
+            vertices, 3
+        )
+
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    bouquet.add(
+
+        new THREE.Mesh(
+            geometry, ribbonMat
+        )
+
+    );
+}
+
+const bowY = -2.65;
+
+const bowZ = 0.95;
+
+// หูริบบิ้น
+
+for (const side of [-1, 1]) {
+
+    ribbon([
+
+        [0, bowY, bowZ],
+
+        [side * 0.45,
+         bowY + 0.38, bowZ + 0.08],
+
+        [side * 0.95,
+         bowY + 0.20, bowZ + 0.20],
+
+        [side * 0.68,
+         bowY - 0.15, bowZ + 0.23],
+
+        [0, bowY, bowZ]
+
+    ], 0.24);
+
+    // ปลายริบบิ้นห้อยลง
+
+    ribbon([
+
+        [0, bowY, bowZ + 0.05],
+
+        [side * 0.30,
+         bowY - 0.25, bowZ + 0.15],
+
+        [side * 0.48,
+         bowY - 0.65, bowZ + 0.20],
+
+        [side * 0.70,
+         bowY - 1.05, bowZ + 0.05]
+
+    ], 0.20);
+}
+
+bouquet.add(
+
+    ball(
+
+        0, bowY, bowZ + 0.10,
+
+        0.18, 0.13, 0.10,
+
+        ribbonMat
+
+    )
+
+);
+
+// =================================
+// การ์ดเล็กบนช่อดอกไม้
+// =================================
+
+function createTag() {
+
+    const c = document.createElement("canvas");
+
+    c.width = 768;
+    c.height = 384;
+
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#fff4dc";
+
+    ctx.fillRect(0, 0, 768, 384);
+
+    ctx.strokeStyle = "#cfa3a3";
+    ctx.lineWidth = 8;
+
+    ctx.strokeRect(20, 20, 728, 344);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#a96d81";
+
+    ctx.font = "italic 52px Georgia";
+
+    ctx.fillText("To Kim", 384, 110);
+
+    ctx.fillStyle = "#754a47";
+
+    ctx.font = "italic 49px Georgia";
+
+    ctx.fillText(
+        "Have a good na Ouan",
+        384, 205
+    );
+
+    ctx.fillStyle = "#d18ba4";
+    ctx.font = "65px Arial";
+
+    ctx.fillText("♥", 384, 310);
+
+    const texture = new THREE.CanvasTexture(c);
+
+    texture.colorSpace =
+        THREE.SRGBColorSpace;
+
+    const tag = new THREE.Mesh(
+
+        new THREE.PlaneGeometry(1.65, 0.825),
+
+        new THREE.MeshStandardMaterial({
+
+            map: texture,
+            side: THREE.DoubleSide,
+            roughness: 0.9
+
+        })
+
+    );
+
+    tag.position.set(
+        1.05, -3.1, 1.12
+    );
+
+    tag.rotation.z = -0.17;
+    tag.rotation.y = -0.10;
+
+    bouquet.add(tag);
+
+    bouquet.add(
+
+        tube([
+
+            [0.2, -2.65, 1.05],
+
+            [0.5, -2.55, 1.10],
+
+            [0.45, -2.82, 1.14]
+
+        ], 0.013, ribbonMat)
+
+    );
+}
+
+createTag();
+
+// =================================
+// รองรับโทรศัพท์และคอมพิวเตอร์
+// =================================
+
+function resize() {
+
+    const width = container.clientWidth;
+
+    const height = container.clientHeight;
+
+    if (!width || !height) return;
+
+    renderer.setSize(width, height, false);
+
+    camera.aspect = width / height;
+
+    const fov = THREE.MathUtils.degToRad(35);
+
+    const vertical =
+
+        9.0 / (2 * Math.tan(fov / 2));
+
+    const horizontal =
+
+        7.4 /
+
+        (2 * Math.tan(fov / 2) *
+
+        camera.aspect);
+
+    camera.position.set(
+
+        0, 0.2,
+
+        Math.max(vertical, horizontal) + 1.6
+
+    );
+
+    camera.lookAt(0, -0.15, 0);
+
+    camera.updateProjectionMatrix();
+}
+
+window.addEventListener("resize", resize);
+
+new ResizeObserver(resize).observe(container);
+
+// =================================
+// หมุนช่อดอกไม้ด้วยนิ้วหรือเมาส์
+// =================================
+
+let dragging = false;
+let lastX = 0;
+let targetRotation = 0;
+
+container.addEventListener(
+    "pointerdown",
+    e => {
+
+        dragging = true;
+
+        lastX = e.clientX;
+
+        container.setPointerCapture(
+            e.pointerId
+        );
+    }
+);
+
+container.addEventListener(
+    "pointermove",
+    e => {
+
+        if (!dragging) return;
+
+        targetRotation +=
+
+            (e.clientX - lastX) * 0.012;
+
+        lastX = e.clientX;
+    }
+);
+
+container.addEventListener(
+    "pointerup",
+    () => dragging = false
+);
+
+container.addEventListener(
+    "pointercancel",
+    () => dragging = false
+);
+
+// =================================
+// แอนิเมชันช่อดอกไม้ลอย
+// =================================
+
+let running = false;
+let startTime = 0;
+let frameId;
+
+function animate(now) {
+
+    if (!running) return;
+
+    frameId = requestAnimationFrame(animate);
+
+    const t = (now - startTime) / 1000;
+
+    bouquet.position.y =
+
+        Math.sin(t * 1.25) * 0.14;
+
+    bouquet.rotation.z =
+
+        Math.sin(t * 0.65) * 0.018;
+
+    bouquet.rotation.y += (
+
+        targetRotation +
+
+        Math.sin(t * 0.5) * 0.14 -
+
+        bouquet.rotation.y
+
+    ) * 0.06;
+
+    const progress = Math.min(t / 1.8, 1);
+
+    bouquet.scale.setScalar(
+
+        0.1 + 0.9 *
+
+        (1 - Math.pow(1 - progress, 3))
+
+    );
+
+    // ดอกไม้ค่อย ๆ ปรากฏ
+
+    flowerHeads.forEach((f, i) => {
+
+        const bloom = Math.max(
+
+            0,
+
+            Math.min(
+                (t - i * 0.07) / 0.9,
+                1
+            )
+
+        );
+
+        f.mesh.scale.setScalar(
+
+            f.size *
+
+            (0.03 + bloom * 0.97)
+
+        );
+    });
+
+    renderer.render(scene, camera);
+}
+
+window.startBouquet = function() {
+
+    if (running) return;
+
+    resize();
+
+    bouquet.rotation.set(0, 0, 0);
+
+    targetRotation = 0;
+
+    running = true;
+
+    startTime = performance.now();
+
+    frameId = requestAnimationFrame(animate);
+};
+
+window.stopBouquet = function() {
+
+    running = false;
+
+    cancelAnimationFrame(frameId);
+};
+
+</script>
+
+</body>
+</html>
